@@ -944,6 +944,48 @@
 }
 
 /* ---------- sponsors ---------- */
+/* BluchIA, the club's technology partner: one wide card above the sponsors grid */
+.partner {
+  --bluchia: #0f7c90;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  margin-top: 2.5rem;
+  padding: clamp(1.5rem, 3.5vw, 2.75rem);
+  border: 1px solid color-mix(in srgb, var(--bluchia) 30%, var(--c-line));
+  border-radius: 1.2rem;
+  background:
+    radial-gradient(80% 140% at 0% 50%, rgba(69, 174, 197, 0.16), transparent 60%),
+    #fff;
+  transition: border-color 0.35s ease, box-shadow 0.35s ease;
+}
+.partner:hover {
+  border-color: var(--bluchia);
+  box-shadow: 0 18px 40px -24px rgba(15, 124, 144, 0.55);
+}
+.partnerLogo {
+  width: clamp(5.5rem, 11vw, 9rem);
+  height: auto;
+}
+.partnerRole {
+  color: var(--bluchia);
+}
+.partnerName {
+  font-size: clamp(2.4rem, 5vw, 4rem);
+  color: var(--c-ink);
+  text-transform: none; /* the brand is spelled BluchIA */
+}
+.partnerLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+  color: var(--bluchia);
+}
+@media (max-width: 559px) {
+  .partner { grid-template-columns: 1fr; }
+}
 .sponsorGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -957,36 +999,82 @@
 @media (min-width: 900px) {
   .sponsorGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+.sponsorGridCompact {
+  margin-top: 1.25rem;
+}
+@media (min-width: 900px) {
+  .sponsorGridCompact { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 .sponsor {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 1.5rem;
+  gap: 1.25rem;
   height: 100%;
-  min-height: 9rem;
+  min-height: 11rem;
   padding: 1.4rem 1.5rem;
   background: var(--c-fog);
+  transition: background-color 0.35s ease;
+}
+.sponsor:hover {
+  background: #fff;
+}
+.sponsorName {
   font-family: var(--font-claro-display), sans-serif;
   font-size: clamp(1.25rem, 2vw, 1.7rem);
   font-weight: 700;
   line-height: 1.05;
   text-transform: uppercase;
-  transition: background-color 0.35s ease;
 }
-a.sponsor:hover {
-  background: #fff;
+.sponsorGridCompact .sponsorName {
+  font-size: clamp(1.1rem, 1.5vw, 1.35rem);
 }
-.sponsorHandle {
-  display: inline-flex;
+/* logos keep their own colours, fitted into one box so tiny and huge files read alike */
+.sponsorLogo {
+  display: flex;
   align-items: center;
-  gap: 0.35rem;
-  font-family: var(--font-claro-sans), sans-serif;
+  height: 4.5rem;
+}
+.sponsorLogo img {
+  width: auto;
+  height: auto;
+  max-width: min(13rem, 100%);
+  max-height: 100%;
+  object-fit: contain;
+}
+.sponsorLogoDark {
+  align-self: flex-start;
+  padding: 0.4rem 0.6rem;
+  border-radius: 0.6rem;
+  background: #000;
+}
+/* square artwork with its own background needs more room than a wordmark */
+.sponsorLogoTile {
+  height: 7rem;
+}
+.sponsorLogoTile img {
+  border-radius: 0.6rem;
+}
+.sponsorCaption {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--c-ink);
+}
+.sponsorLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
   font-size: 0.8rem;
   font-weight: 500;
-  text-transform: none;
   color: var(--c-stone);
 }
-a.sponsor:hover .sponsorHandle {
+.sponsorLinks a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  transition: color 0.25s ease;
+}
+.sponsorLinks a:hover {
   color: var(--c-orange-deep);
 }
 
@@ -999,6 +1087,33 @@ a.sponsor:hover .sponsorHandle {
 .footerMark {
   font-size: clamp(4rem, 15vw, 15rem);
   line-height: 0.82;
+}
+.poweredBy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  align-self: flex-start;
+  padding: 0.55rem 1rem 0.55rem 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
+  transition: border-color 0.3s ease, color 0.3s ease, background-color 0.3s ease;
+}
+.poweredBy:hover {
+  border-color: #45aec5; /* BluchIA teal */
+  background: rgba(69, 174, 197, 0.12);
+  color: #fff;
+}
+.poweredByName {
+  font-family: var(--font-claro-sans), sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: #fff;
 }
 
 /* ---------- reduced motion ---------- */

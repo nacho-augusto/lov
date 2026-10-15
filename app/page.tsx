@@ -6,7 +6,7 @@ import { club } from "@/content/club";
 export const metadata: Metadata = {
   title: "Elige tu experiencia",
   description:
-    "Seis versiones de la web de C.D. La Otra Vertiente, muy distintas entre sí. Elige la que más te guste.",
+    "Siete versiones de la web de C.D. La Otra Vertiente, muy distintas entre sí. Elige la que más te guste.",
 };
 
 export default function SelectorPage() {
@@ -31,7 +31,7 @@ export default function SelectorPage() {
           Elige tu vertiente
         </h1>
         <p className="mt-5 max-w-2xl text-balance text-snow/65">
-          Seis maquetas de la web del club, cada una con su propia personalidad: de la
+          Siete maquetas de la web del club, cada una con su propia personalidad: de la
           más luminosa a un videojuego. Ábrelas, compáralas y quédate con lo que más te
           guste de cada una.
         </p>

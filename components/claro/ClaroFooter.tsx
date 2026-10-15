@@ -1,5 +1,6 @@
+import Image from "next/image";
 import Link from "next/link";
-import { club, season } from "@/content";
+import { club, season, techPartner } from "@/content";
 import styles from "./claro.module.css";
 import { IconInstagram } from "./icons";
 
@@ -43,7 +44,20 @@ export function ClaroFooter() {
             </Link>
           </div>
         </div>
-        <p className="mt-10 text-[0.8rem] text-white/45">© {season.year} {club.name}</p>
+        <div className="mt-10 flex flex-col gap-5 text-[0.8rem] text-white/45 sm:flex-row sm:items-center sm:justify-between">
+          <p>© {season.year} {club.name}</p>
+          <a
+            href={techPartner.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.poweredBy}
+            aria-label={`Powered by ${techPartner.name} (abre ${techPartner.url.replace("https://", "")})`}
+          >
+            <span>Powered by</span>
+            <Image src={techPartner.logo.markWhite} alt="" width={380} height={473} className="h-7 w-auto" />
+            <span className={styles.poweredByName}>{techPartner.name}</span>
+          </a>
+        </div>
       </div>
     </footer>
   );

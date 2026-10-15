@@ -11,5 +11,5 @@ export { photos, photoById, photosByTag } from "./photos";
 export type { ClubPhoto, PhotoTag } from "./photos";
 export { season, seasonEvents, seasonStats, seasonKindLabel } from "./season";
 export type { SeasonEvent, SeasonKind, SeasonStat } from "./season";
-export { sponsors, sponsorsIntro } from "./sponsors";
+export { sponsors, sponsorsIntro, techPartner } from "./sponsors";
 export type { Sponsor } from "./sponsors";

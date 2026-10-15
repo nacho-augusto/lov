@@ -9,21 +9,29 @@ const FACTS = [
   { label: "Disciplina", value: club.discipline },
 ];
 
-export function ClaroIntro() {
+/** `headless` drops the manifesto and the #club anchor when another section already opens the club. */
+export function ClaroIntro({ headless = false }: { headless?: boolean }) {
   return (
-    <section id="club" aria-labelledby="claro-intro-title" className={`${styles.container} pt-[clamp(4rem,10vh,7rem)]`}>
-      <Reveal>
-        <p className={`${styles.eyebrow} text-[var(--c-orange-deep)]`}>El club</p>
-        <h2 id="claro-intro-title" className={`${styles.display} ${styles.manifesto} mt-5`}>
-          La otra vertiente
-          <br />
-          <span className="text-[var(--c-stone)]">empieza donde acaba</span>
-          <br />
-          el asfalto.
-        </h2>
-      </Reveal>
+    <section
+      id={headless ? undefined : "club"}
+      aria-labelledby={headless ? undefined : "claro-intro-title"}
+      aria-label={headless ? "El club" : undefined}
+      className={`${styles.container} pt-[clamp(4rem,10vh,7rem)]`}
+    >
+      {!headless && (
+        <Reveal>
+          <p className={`${styles.eyebrow} text-[var(--c-orange-deep)]`}>El club</p>
+          <h2 id="claro-intro-title" className={`${styles.display} ${styles.manifesto} mt-5`}>
+            La otra vertiente
+            <br />
+            <span className="text-[var(--c-stone)]">empieza donde acaba</span>
+            <br />
+            el asfalto.
+          </h2>
+        </Reveal>
+      )}
 
-      <div className="mt-[clamp(3rem,8vh,5.5rem)] grid gap-12 md:grid-cols-12">
+      <div className={`${headless ? "" : "mt-[clamp(3rem,8vh,5.5rem)]"} grid gap-12 md:grid-cols-12`}>
         <Reveal className="md:col-span-5" delay={80}>
           <p className={styles.lead}>
             Somos {club.name}, un club deportivo de montaña de {club.town}. {club.rhythm}

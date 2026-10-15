@@ -19,19 +19,36 @@ const STEPS = [
   },
 ];
 
-export function ClaroJoin() {
+export interface JoinPhoto {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  // Extra classes for the frame (aspect ratio) and the image (focal point).
+  figureClassName?: string;
+  imageClassName?: string;
+}
+
+const DEFAULT_PHOTO: JoinPhoto = {
+  src: "/heroes/claro/runner-detail.jpg",
+  alt: "Corredor de espaldas con la camiseta naranja y blanca del club, en una cresta entre nubes.",
+  width: 500,
+  height: 800,
+};
+
+export function ClaroJoin({ photo = DEFAULT_PHOTO }: { photo?: JoinPhoto }) {
   return (
     <section id="unete" aria-labelledby="claro-join-title" className={styles.joinSection}>
       <div className={`${styles.container} grid items-center gap-12 py-[clamp(5rem,14vh,9rem)] md:grid-cols-12`}>
         <Reveal className="md:col-span-5">
-          <figure className={styles.joinFigure}>
+          <figure className={`${styles.joinFigure} ${photo.figureClassName ?? ""}`}>
             <Image
-              src="/heroes/claro/runner-detail.jpg"
-              alt="Corredor de espaldas con la camiseta naranja y blanca del club, en una cresta entre nubes."
-              width={500}
-              height={800}
+              src={photo.src}
+              alt={photo.alt}
+              width={photo.width}
+              height={photo.height}
               sizes="(min-width: 768px) 36vw, 100vw"
-              className="h-full w-full object-cover"
+              className={`h-full w-full object-cover ${photo.imageClassName ?? ""}`}
             />
             <figcaption className={styles.joinBadge}>
               <span className={styles.calloutDot} aria-hidden />

@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { club, photoById, seasonEvents } from "@/content";
+import { club, photoById, seasonEvents, type ClubPhoto } from "@/content";
 import { Reveal } from "./Reveal";
 import styles from "./claro.module.css";
 import { IconArrowUpRight, IconInstagram } from "./icons";
@@ -22,7 +22,8 @@ const SHOTS = [
 
 const sourceOf = (eventId: string) => seasonEvents.find((e) => e.id === eventId)?.source ?? club.instagram;
 
-export function ClaroGallery() {
+/** `shots` overrides the curated selection (e.g. a random pick per visit). */
+export function ClaroGallery({ shots = SHOTS }: { shots?: ClubPhoto[] }) {
   return (
     <section id="galeria" aria-labelledby="claro-gallery-title" className={`${styles.container} py-[clamp(5rem,14vh,9rem)]`}>
       <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
@@ -43,7 +44,7 @@ export function ClaroGallery() {
       </div>
 
       <div className={`${styles.gallery} mt-12`}>
-        {SHOTS.map((p) => (
+        {shots.map((p) => (
           <a
             key={p.id}
             href={sourceOf(p.event)}

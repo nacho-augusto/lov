@@ -15,6 +15,13 @@ interface Dir {
 
 const DIRECTIONS: Dir[] = [
   {
+    href: "/prueba",
+    name: "Prueba",
+    tag: "Claro + vídeo · en pruebas",
+    desc: "Claro con los corredores de Hora dorada en portada, el mar de nubes abriendo el club y una galería distinta en cada visita.",
+    ownHero: true,
+  },
+  {
     href: "/claro",
     name: "Claro",
     tag: "Luminoso · mar de nubes",
