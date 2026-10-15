@@ -1,47 +1,77 @@
-import type { Metadata } from "next";
-import { SelectorCards } from "@/components/selector/SelectorCards";
-import { Logo } from "@/components/shared/Logo";
-import { club } from "@/content/club";
+import { Barlow, Barlow_Condensed } from "next/font/google";
+import { connection } from "next/server";
+import SmoothScroll from "@/components/shared/SmoothScroll";
+import { ClaroFooter } from "@/components/claro/ClaroFooter";
+import { ClaroGallery } from "@/components/claro/ClaroGallery";
+import { ClaroIntro } from "@/components/claro/ClaroIntro";
+import { ClaroJoin } from "@/components/claro/ClaroJoin";
+import { ClaroNav } from "@/components/claro/ClaroNav";
+import { ClaroPeaks } from "@/components/claro/ClaroPeaks";
+import { ClaroSeason } from "@/components/claro/ClaroSeason";
+import { ClaroSponsors } from "@/components/claro/ClaroSponsors";
+import styles from "@/components/claro/claro.module.css";
+import { HomeClub } from "@/components/home/HomeClub";
+import { HomeHero } from "@/components/home/HomeHero";
+import { photos, type ClubPhoto } from "@/content";
 
-export const metadata: Metadata = {
-  title: "Elige tu experiencia",
-  description:
-    "Siete versiones de la web de C.D. La Otra Vertiente, muy distintas entre sí. Elige la que más te guste.",
+// Claro's type system: a heavy condensed grotesque for headlines and Barlow for text.
+const display = Barlow_Condensed({
+  variable: "--font-claro-display",
+  subsets: ["latin"],
+  weight: ["500", "600", "700", "800"],
+  display: "swap",
+});
+
+const sans = Barlow({
+  variable: "--font-claro-sans",
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  display: "swap",
+});
+
+const GALLERY_SIZE = 12;
+
+// Group photo (3:4): a square frame anchored at the bottom keeps everyone in and trims sky.
+const JOIN_PHOTO = {
+  src: "/heroes/home/jabega.jpg",
+  alt: "Grupo de corredores del club con la equipación naranja y blanca, posando juntos tras una carrera.",
+  width: 1200,
+  height: 1600,
+  figureClassName: "aspect-square!",
+  imageClassName: "object-bottom",
 };
 
-export default function SelectorPage() {
+// Fisher–Yates on a copy: a fresh, unbiased pick of the photo library.
+function pickRandom(list: ClubPhoto[], n: number) {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a.slice(0, n);
+}
+
+export default async function HomePage() {
+  // Render per request so every visit gets its own gallery.
+  await connection();
+  const shots = pickRandom(photos, GALLERY_SIZE);
+
   return (
-    <main className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden bg-ink px-5 py-20 text-snow">
-      {/* ambient backdrop */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-60"
-        style={{
-          background:
-            "radial-gradient(60% 50% at 50% 0%, rgba(242,107,29,0.18), transparent 70%), radial-gradient(40% 40% at 80% 90%, rgba(242,107,29,0.10), transparent 70%)",
-        }}
-      />
-
-      <header className="relative mb-12 flex flex-col items-center text-center">
-        <Logo tone="light" href={null} className="mb-6 h-12 w-auto sm:h-16" />
-        <p className="font-mono text-xs uppercase tracking-[0.3em] text-orange">
-          {club.legalType} · {club.town}
-        </p>
-        <h1 className="font-display mt-4 text-5xl uppercase sm:text-7xl">
-          Elige tu vertiente
-        </h1>
-        <p className="mt-5 max-w-2xl text-balance text-snow/65">
-          Siete maquetas de la web del club, cada una con su propia personalidad: de la
-          más luminosa a un videojuego. Ábrelas, compáralas y quédate con lo que más te
-          guste de cada una.
-        </p>
-      </header>
-
-      <SelectorCards />
-
-      <footer className="relative mt-14 text-center text-xs text-snow/40">
-        Hecho en la montaña malagueña · {club.federation} nº {club.federationNumber}
-      </footer>
-    </main>
+    <SmoothScroll>
+      <div id="top" className={`${display.variable} ${sans.variable} ${styles.root}`}>
+        <ClaroNav />
+        <main>
+          <HomeHero />
+          <HomeClub />
+          <ClaroIntro headless />
+          <ClaroSeason />
+          <ClaroPeaks />
+          <ClaroGallery shots={shots} />
+          <ClaroJoin photo={JOIN_PHOTO} />
+          <ClaroSponsors />
+        </main>
+        <ClaroFooter />
+      </div>
+    </SmoothScroll>
   );
 }
