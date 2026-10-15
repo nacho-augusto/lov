@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { sendAccessEmail } from "@/lib/accounts";
 import { currentSeason, date, text, todayISO } from "@/lib/admin/format";
 import { requireAdmin } from "@/lib/admin/session";
 import { createClient } from "@/lib/supabase/server";
@@ -53,7 +54,26 @@ export async function createMember(formData: FormData) {
       await supabase.from("member_private").insert({ member_id: data.id, ...priv });
     }
   }
+
+  // With an email, the member gets their portal account and the link to choose a password.
+  if (fields.email) {
+    const sent = await sendAccessEmail({ email: fields.email, name: fields.first_name, destino: "socio", reason: "invite" });
+    done(`/admin/miembros/${data.id}`, sent.ok ? "ok" : "error", sent.ok ? "alta-acceso" : "alta-sin-correo");
+  }
   done(`/admin/miembros/${data.id}`, "ok", "alta");
+}
+
+// Emails the member portal access link again (or for the first time).
+export async function sendMemberAccess(formData: FormData) {
+  await requireAdmin("members.write");
+  const id = String(formData.get("id"));
+  const path = `/admin/miembros/${id}`;
+  const supabase = await createClient();
+  const { data: member } = await supabase.from("members").select("first_name, email, active").eq("id", id).maybeSingle();
+  if (!member?.email || !member.active) done(path, "error", "sin-correo");
+
+  const sent = await sendAccessEmail({ email: member.email, name: member.first_name, destino: "socio", reason: "invite" });
+  done(path, sent.ok ? "ok" : "error", sent.ok ? "acceso" : "envio");
 }
 
 export async function updateMember(formData: FormData) {

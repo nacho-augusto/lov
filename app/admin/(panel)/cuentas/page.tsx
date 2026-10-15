@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Notice } from "@/components/admin/Notice";
 import { PageHead } from "@/components/admin/PageHead";
 import { PeakSilhouette } from "@/components/admin/marks";
+import { DateField, Select } from "@/components/admin/fields";
 import s from "@/components/admin/admin.module.css";
 import { currentSeason, formatDate, todayISO } from "@/lib/admin/format";
 import { moneyMessages } from "@/lib/admin/messages";
@@ -194,23 +195,21 @@ export default async function AccountsPage({
                 </label>
                 <label className={s.field}>
                   <span>Fecha</span>
-                  <input name="occurred_on" type="date" defaultValue={todayISO()} className={s.input} />
+                  <DateField name="occurred_on" defaultValue={todayISO()} />
                 </label>
               </div>
               <label className={s.field}>
                 <span>Categoría</span>
-                <select name="category_id" className={s.input} required>
-                  <optgroup label="Gastos">
-                    {categories.filter((c) => c.kind === "expense").map((c) => (
-                      <option key={c.id} value={c.id}>{c.name}</option>
-                    ))}
-                  </optgroup>
-                  <optgroup label="Ingresos">
-                    {categories.filter((c) => c.kind === "income").map((c) => (
-                      <option key={c.id} value={c.id}>{c.name}</option>
-                    ))}
-                  </optgroup>
-                </select>
+                <Select
+                  name="category_id"
+                  required
+                  defaultValue={categories.find((c) => c.kind === "expense")?.id}
+                  options={(["expense", "income"] as const).flatMap((kind) =>
+                    categories
+                      .filter((c) => c.kind === kind)
+                      .map((c) => ({ value: c.id, label: c.name, group: kind === "expense" ? "Gastos" : "Ingresos" })),
+                  )}
+                />
               </label>
               <label className={s.field}>
                 <span>Quién (tienda, patrocinador…)</span>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Notice } from "@/components/admin/Notice";
 import { PageHead } from "@/components/admin/PageHead";
+import { Select } from "@/components/admin/fields";
 import s from "@/components/admin/admin.module.css";
 import { todayISO } from "@/lib/admin/format";
 import { moneyMessages } from "@/lib/admin/messages";
@@ -38,20 +39,19 @@ function FeeTypeFields({ f, categories }: { f?: FeeType; categories: { id: strin
       <div className={s.fieldRow}>
         <label className={s.field}>
           <span>Periodicidad</span>
-          <select name="periodicity" defaultValue={f?.periodicity ?? "annual"} className={s.input}>
-            {Object.entries(periodicityLabels).map(([k, v]) => (
-              <option key={k} value={k}>{v}</option>
-            ))}
-          </select>
+          <Select
+            name="periodicity"
+            defaultValue={f?.periodicity ?? "annual"}
+            options={Object.entries(periodicityLabels).map(([k, v]) => ({ value: k, label: v }))}
+          />
         </label>
         <label className={s.field}>
           <span>Categoría de ingreso</span>
-          <select name="category_id" defaultValue={f?.category_id ?? ""} className={s.input}>
-            <option value="">Cuotas de socios</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>{c.name}</option>
-            ))}
-          </select>
+          <Select
+            name="category_id"
+            defaultValue={f?.category_id ?? ""}
+            options={[{ value: "", label: "Cuotas de socios" }, ...categories.map((c) => ({ value: c.id, label: c.name }))]}
+          />
         </label>
       </div>
     </>

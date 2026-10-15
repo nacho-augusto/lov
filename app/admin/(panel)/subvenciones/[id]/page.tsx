@@ -5,6 +5,7 @@ import { DocUpload } from "@/components/admin/DocUpload";
 import { GrantFields } from "@/components/admin/GrantFields";
 import { Notice } from "@/components/admin/Notice";
 import { PageHead } from "@/components/admin/PageHead";
+import { Select } from "@/components/admin/fields";
 import s from "@/components/admin/admin.module.css";
 import { formatDate, todayISO } from "@/lib/admin/format";
 import {
@@ -244,11 +245,11 @@ export default async function GrantPage({
                 <input type="hidden" name="id" value={id} />
                 <label className={s.field}>
                   <span>Estado</span>
-                  <select name="status" defaultValue={grant.status} className={s.input}>
-                    {Object.entries(grantStatusLabels).map(([k, v]) => (
-                      <option key={k} value={k}>{v}</option>
-                    ))}
-                  </select>
+                  <Select
+                    name="status"
+                    defaultValue={grant.status}
+                    options={Object.entries(grantStatusLabels).map(([k, v]) => ({ value: k, label: v }))}
+                  />
                 </label>
                 <GrantFields v={grant} showAwarded />
                 <div>
@@ -300,13 +301,14 @@ export default async function GrantPage({
                   <input type="hidden" name="grant_id" value={id} />
                   <label className={s.field} style={{ flex: 1 }}>
                     <span>Añadir gasto</span>
-                    <select name="transaction_id" className={s.input}>
-                      {unlinked.map((e) => (
-                        <option key={e.id} value={e.id}>
-                          {formatDate(e.occurred_on, { day: "numeric", month: "short" })} · {e.description} · {eur(e.amount_cents)}
-                        </option>
-                      ))}
-                    </select>
+                    <Select
+                      name="transaction_id"
+                      defaultValue={unlinked[0].id}
+                      options={unlinked.map((e) => ({
+                        value: e.id,
+                        label: `${formatDate(e.occurred_on, { day: "numeric", month: "short" })} · ${e.description} · ${eur(e.amount_cents)}`,
+                      }))}
+                    />
                   </label>
                   <button type="submit" className={s.secondaryButton}>Vincular</button>
                 </form>

@@ -3,12 +3,15 @@ import { PageHead } from "@/components/admin/PageHead";
 import s from "@/components/admin/admin.module.css";
 import { requireAdmin, roleLabels, roleOrder, type Role } from "@/lib/admin/session";
 import { createClient } from "@/lib/supabase/server";
-import { inviteAdmin, revokeInvitation, setAdminActive, setAdminRoles } from "./actions";
+import { inviteAdmin, resendInvitation, revokeInvitation, setAdminActive, setAdminRoles } from "./actions";
 
 export const metadata: Metadata = { title: "Administradores" };
 
 const messages: Record<string, string> = {
-  invitado: "Invitación creada. Avísale de que entre en el panel con ese correo.",
+  invitado: "Invitación creada y enviada: le llega un correo para elegir su contraseña.",
+  "invitado-sin-correo": "Invitación creada, pero no se ha podido enviar el correo. Prueba con «Reenviar».",
+  reenviado: "Invitación reenviada.",
+  envio: "No se ha podido enviar el correo. Inténtalo de nuevo en un rato.",
   "invitacion-anulada": "Invitación anulada.",
   desactivado: "Acceso retirado.",
   reactivado: "Acceso devuelto.",
@@ -169,10 +172,16 @@ export default async function AdminsPage({
                       {(i.roles as Role[]).map((r) => roleLabels[r]).join(" · ")}
                     </span>
                   </span>
-                  <form action={revokeInvitation}>
-                    <input type="hidden" name="id" value={i.id} />
-                    <button type="submit" className={s.linkButton}>Anular</button>
-                  </form>
+                  <span style={{ display: "inline-flex", gap: 4 }}>
+                    <form action={resendInvitation}>
+                      <input type="hidden" name="id" value={i.id} />
+                      <button type="submit" className={s.linkButton}>Reenviar</button>
+                    </form>
+                    <form action={revokeInvitation}>
+                      <input type="hidden" name="id" value={i.id} />
+                      <button type="submit" className={s.linkButton}>Anular</button>
+                    </form>
+                  </span>
                 </li>
               ))}
             </ul>

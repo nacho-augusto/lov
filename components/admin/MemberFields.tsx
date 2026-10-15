@@ -1,3 +1,4 @@
+import { DateField } from "./fields";
 import s from "./admin.module.css";
 
 export interface MemberValues {
@@ -63,7 +64,10 @@ export function MemberFields({ v = {}, showPrivate }: { v?: MemberValues; showPr
         <div className={s.fieldRow}>
           <Field label="Correo" name="email" type="email" value={v.email} placeholder="para recordatorios" />
           <Field label="Teléfono" name="phone" type="tel" value={v.phone} />
-          <Field label="Fecha de nacimiento" name="birth_date" type="date" value={v.birth_date} />
+          <label className={s.field}>
+            <span>Fecha de nacimiento</span>
+            <DateField name="birth_date" defaultValue={v.birth_date} placeholder="Sin indicar" />
+          </label>
         </div>
       </fieldset>
 
@@ -78,8 +82,14 @@ export function MemberFields({ v = {}, showPrivate }: { v?: MemberValues; showPr
       <fieldset className={s.fieldset}>
         <legend className={s.fieldsetLegend}>Club</legend>
         <div className={s.fieldRow}>
-          <Field label="Fecha de alta" name="joined_on" type="date" value={v.joined_on} />
-          <Field label="Consentimiento de datos firmado el" name="data_consent_on" type="date" value={v.data_consent_on} />
+          <label className={s.field}>
+            <span>Fecha de alta</span>
+            <DateField name="joined_on" defaultValue={v.joined_on} placeholder="Hoy" />
+          </label>
+          <label className={s.field}>
+            <span>Consentimiento de datos firmado el</span>
+            <DateField name="data_consent_on" defaultValue={v.data_consent_on} placeholder="Sin firmar" />
+          </label>
         </div>
         <label className={s.checkLine}>
           <input type="checkbox" name="image_consent" defaultChecked={v.image_consent} />

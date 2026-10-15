@@ -4,6 +4,7 @@ import { ProfileChart, Spark } from "@/components/admin/charts";
 import { Notice } from "@/components/admin/Notice";
 import { PageHead } from "@/components/admin/PageHead";
 import { PeakSilhouette } from "@/components/admin/marks";
+import { MonthField } from "@/components/admin/fields";
 import s from "@/components/admin/admin.module.css";
 import { fullName, todayISO } from "@/lib/admin/format";
 import {
@@ -127,11 +128,11 @@ export default async function LeaguePage({
         <form className={s.inlineForm} aria-label="Franja personalizada">
           <label className={s.field}>
             <span>Desde</span>
-            <input type="month" name="desde" defaultValue={from} className={s.input} />
+            <MonthField name="desde" defaultValue={from} max={todayISO().slice(0, 7)} />
           </label>
           <label className={s.field}>
             <span>Hasta</span>
-            <input type="month" name="hasta" defaultValue={to} max={todayISO().slice(0, 7)} className={s.input} />
+            <MonthField name="hasta" defaultValue={to} max={todayISO().slice(0, 7)} />
           </label>
           <button type="submit" className={s.ghostButton}>Ver</button>
         </form>

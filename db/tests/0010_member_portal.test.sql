@@ -5,12 +5,14 @@ begin;
 insert into auth.users (id, email, email_confirmed_at, aud, role, encrypted_password) values
   ('00000000-0000-4000-8000-0000000000a1', 'familia@club.test', now(), 'authenticated', 'authenticated', null),
   ('00000000-0000-4000-8000-0000000000b2', 'otra@club.test', now(), 'authenticated', 'authenticated', null),
-  ('00000000-0000-4000-8000-0000000000c3', 'conclave@club.test', now(), 'authenticated', 'authenticated', '$2a$10$hash');
+  ('00000000-0000-4000-8000-0000000000c3', 'conclave@club.test', now(), 'authenticated', 'authenticated', '$2a$10$hash'),
+  ('00000000-0000-4000-8000-0000000000d4', 'sinconfirmar@club.test', null, 'authenticated', 'authenticated', '$2a$10$hash');
 insert into club.members (id, first_name, email) values
   ('00000000-0000-4000-8000-00000000f001', 'Madre', 'familia@club.test'),
   ('00000000-0000-4000-8000-00000000f002', 'Hijo', 'familia@club.test'),
   ('00000000-0000-4000-8000-00000000f003', 'Otra', 'otra@club.test'),
-  ('00000000-0000-4000-8000-00000000f004', 'Clave', 'conclave@club.test');
+  ('00000000-0000-4000-8000-00000000f004', 'Clave', 'conclave@club.test'),
+  ('00000000-0000-4000-8000-00000000f006', 'Pendiente', 'sinconfirmar@club.test');
 insert into club.members (id, first_name, email, joined_on, left_on) values
   ('00000000-0000-4000-8000-00000000f005', 'Exsocia', 'otra@club.test', '2020-01-01', '2021-01-01');
 insert into club.charges (member_id, concept, amount_cents, due_on) values
@@ -80,15 +82,16 @@ do $$ begin
   if (select count(*) from club.portal_me()) <> 1 then raise exception 'former member linked'; end if;
 end $$;
 
--- 4. Password sessions, or accounts with a password, see nothing.
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000b2","role":"authenticated","amr":[{"method":"password","timestamp":1}]}', true);
+-- 4. Password sessions (the normal sign-in since 0013) see their own data, whatever
+-- the account's password history; an unconfirmed email sees nothing.
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000c3","role":"authenticated","amr":[{"method":"password","timestamp":1}]}', true);
 do $$ begin
-  if exists (select 1 from club.portal_me()) then raise exception 'password session linked'; end if;
-  if exists (select 1 from club.portal_charges()) then raise exception 'password session reads charges'; end if;
+  if (select count(*) from club.portal_me()) <> 1 then raise exception 'password session not linked'; end if;
 end $$;
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000c3","role":"authenticated","amr":[{"method":"otp","timestamp":1}]}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000d4","role":"authenticated","amr":[{"method":"password","timestamp":1}]}', true);
 do $$ begin
-  if exists (select 1 from club.portal_me()) then raise exception 'account with a password linked'; end if;
+  if exists (select 1 from club.portal_me()) then raise exception 'unconfirmed email linked'; end if;
+  if exists (select 1 from club.portal_charges()) then raise exception 'unconfirmed email reads charges'; end if;
 end $$;
 
 -- 5. The helper itself is not callable.

@@ -26,11 +26,3 @@ export async function requireMember(): Promise<PortalMember[]> {
   if (!members?.length) redirect("/socio/entrar");
   return members;
 }
-
-// Sign-in links must point at our own origin, never one derived from the request.
-export async function portalCallbackUrl(host: string | null) {
-  const configured = process.env.PORTAL_ORIGIN ?? process.env.ADMIN_ORIGIN;
-  if (configured) return `${configured.replace(/\/$/, "")}/socio/auth/callback`;
-  if (process.env.NODE_ENV === "production") throw new Error("PORTAL_ORIGIN is not set");
-  return `http://${host}/socio/auth/callback`;
-}

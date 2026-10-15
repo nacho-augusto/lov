@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Notice } from "@/components/admin/Notice";
 import { PageHead } from "@/components/admin/PageHead";
+import { Select } from "@/components/admin/fields";
 import s from "@/components/admin/admin.module.css";
 import { requireAdmin } from "@/lib/admin/session";
 import { createClient } from "@/lib/supabase/server";
@@ -136,10 +137,14 @@ export default async function ListsPage({
                   </label>
                   <label className={s.field}>
                     <span>Tipo</span>
-                    <select name="kind" defaultValue="expense" className={s.input}>
-                      <option value="income">Ingreso</option>
-                      <option value="expense">Gasto</option>
-                    </select>
+                    <Select
+                      name="kind"
+                      defaultValue="expense"
+                      options={[
+                        { value: "income", label: "Ingreso" },
+                        { value: "expense", label: "Gasto" },
+                      ]}
+                    />
                   </label>
                   <label className={s.field}>
                     <span>Orden</span>

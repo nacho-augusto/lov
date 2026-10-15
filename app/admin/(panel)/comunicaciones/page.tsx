@@ -3,6 +3,7 @@ import Link from "next/link";
 import { MailtoButton } from "@/components/admin/MailtoButton";
 import { Notice } from "@/components/admin/Notice";
 import { PageHead } from "@/components/admin/PageHead";
+import { Select } from "@/components/admin/fields";
 import s from "@/components/admin/admin.module.css";
 import { audienceLabels, groupVars, licenceSeason, needsPersonalSend, render, resolveRecipients, type Audience } from "@/lib/admin/comms";
 import { formatDate, fullName } from "@/lib/admin/format";
@@ -97,12 +98,14 @@ export default async function CommsPage({
                   <input type="hidden" name="plantilla" value={current.id} />
                   <label className={s.field} style={{ flex: 1 }}>
                     <span>Enviar solo a</span>
-                    <select name="miembro" defaultValue={memberId ?? ""} className={s.input}>
-                      <option value="">{audienceLabels[current.audience]}</option>
-                      {(members ?? []).map((m) => (
-                        <option key={m.id} value={m.id}>{fullName(m)}</option>
-                      ))}
-                    </select>
+                    <Select
+                      name="miembro"
+                      defaultValue={memberId ?? ""}
+                      options={[
+                        { value: "", label: audienceLabels[current.audience] },
+                        ...(members ?? []).map((m) => ({ value: m.id, label: fullName(m) })),
+                      ]}
+                    />
                   </label>
                   <button type="submit" className={s.ghostButton}>Cambiar</button>
                 </form>
@@ -185,11 +188,13 @@ export default async function CommsPage({
               </label>
               <label className={s.field}>
                 <span>Para</span>
-                <select name="audience" defaultValue={current?.audience ?? "active"} className={s.input}>
-                  {(Object.keys(audienceLabels) as Audience[]).filter((a) => a !== "single").map((a) => (
-                    <option key={a} value={a}>{audienceLabels[a]}</option>
-                  ))}
-                </select>
+                <Select
+                  name="audience"
+                  defaultValue={current?.audience ?? "active"}
+                  options={(Object.keys(audienceLabels) as Audience[])
+                    .filter((a) => a !== "single")
+                    .map((a) => ({ value: a, label: audienceLabels[a] }))}
+                />
               </label>
               <label className={s.field}>
                 <span>Asunto</span>

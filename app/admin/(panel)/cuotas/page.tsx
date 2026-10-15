@@ -4,6 +4,7 @@ import { ChargeRow, type ChargeRowData } from "@/components/admin/ChargeRow";
 import { Notice } from "@/components/admin/Notice";
 import { PageHead } from "@/components/admin/PageHead";
 import { PeakSilhouette } from "@/components/admin/marks";
+import { DateField, Select } from "@/components/admin/fields";
 import s from "@/components/admin/admin.module.css";
 import { fullName, todayISO } from "@/lib/admin/format";
 import { moneyMessages } from "@/lib/admin/messages";
@@ -129,22 +130,24 @@ export default async function FeesPage({
                 <input type="hidden" name="return_to" value={returnTo} />
                 <label className={s.field}>
                   <span>Tipo de cuota</span>
-                  <select name="fee_type_id" className={s.input} required>
-                    {feeTypes.map((f) => (
-                      <option key={f.id} value={f.id}>
-                        {f.name} · {periodicityLabels[f.periodicity as Periodicity]} · {eur(f.default_amount_cents)}
-                      </option>
-                    ))}
-                  </select>
+                  <Select
+                    name="fee_type_id"
+                    required
+                    defaultValue={feeTypes[0].id}
+                    options={feeTypes.map((f) => ({
+                      value: f.id,
+                      label: `${f.name} · ${periodicityLabels[f.periodicity as Periodicity]} · ${eur(f.default_amount_cents)}`,
+                    }))}
+                  />
                 </label>
                 <div className={s.fieldRow}>
                   <label className={s.field}>
                     <span>Empieza el periodo</span>
-                    <input name="period_start" type="date" defaultValue={firstOfNextMonth()} className={s.input} required />
+                    <DateField name="period_start" defaultValue={firstOfNextMonth()} required />
                   </label>
                   <label className={s.field}>
                     <span>Fecha límite de pago</span>
-                    <input name="due_on" type="date" className={s.input} required />
+                    <DateField name="due_on" required />
                   </label>
                 </div>
                 <p className={s.blockMeta}>
@@ -169,12 +172,12 @@ export default async function FeesPage({
               <input type="hidden" name="return_to" value={returnTo} />
               <label className={s.field}>
                 <span>Miembro</span>
-                <select name="member_id" className={s.input} required defaultValue="">
-                  <option value="" disabled>Elige…</option>
-                  {(members ?? []).map((m) => (
-                    <option key={m.id} value={m.id}>{fullName(m)}</option>
-                  ))}
-                </select>
+                <Select
+                  name="member_id"
+                  required
+                  placeholder="Elige un miembro"
+                  options={(members ?? []).map((m) => ({ value: m.id, label: fullName(m) }))}
+                />
               </label>
               <label className={s.field}>
                 <span>Concepto</span>
@@ -187,7 +190,7 @@ export default async function FeesPage({
                 </label>
                 <label className={s.field}>
                   <span>Fecha límite</span>
-                  <input name="due_on" type="date" defaultValue={todayISO()} className={s.input} />
+                  <DateField name="due_on" defaultValue={todayISO()} />
                 </label>
               </div>
               <div>

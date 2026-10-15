@@ -11,7 +11,8 @@ import { saveMonth } from "../actions";
 
 export const metadata: Metadata = { title: "Apuntar mes" };
 
-const kmInput = (m: number) => (m / 1000).toFixed(m % 1000 ? 1 : 0).replace(".", ",");
+// Up to two decimals, the precision saveMonth accepts, so re-saving a month never rounds.
+const kmInput = (m: number) => (m / 1000).toFixed(2).replace(/\.?0+$/, "").replace(".", ",");
 
 export default async function LeagueEntryPage({
   searchParams,

@@ -31,8 +31,8 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const portal = pathname === "/socio" || pathname.startsWith("/socio/");
   const isPublic = portal
-    ? pathname.startsWith("/socio/entrar") || pathname.startsWith("/socio/auth")
-    : pathname.startsWith("/admin/login") || pathname.startsWith("/admin/auth") || pathname.startsWith("/admin/sin-acceso");
+    ? pathname.startsWith("/socio/entrar")
+    : pathname.startsWith("/admin/login") || pathname.startsWith("/admin/sin-acceso");
   if (!data?.claims && !isPublic) {
     const url = request.nextUrl.clone();
     url.pathname = portal ? "/socio/entrar" : "/admin/login";

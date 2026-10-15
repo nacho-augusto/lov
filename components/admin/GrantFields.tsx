@@ -1,4 +1,7 @@
 import { euroInput } from "@/lib/admin/money";
+import { currentSeason } from "@/lib/admin/format";
+import { yearOptions } from "./fieldOptions";
+import { DateField, Select } from "./fields";
 import s from "./admin.module.css";
 
 export interface GrantValues {
@@ -14,6 +17,8 @@ export interface GrantValues {
 }
 
 export function GrantFields({ v = {}, showAwarded = false }: { v?: GrantValues; showAwarded?: boolean }) {
+  const now = currentSeason();
+  const year = v.year ?? now;
   return (
     <>
       <div className={s.fieldRow}>
@@ -23,7 +28,7 @@ export function GrantFields({ v = {}, showAwarded = false }: { v?: GrantValues; 
         </label>
         <label className={s.field}>
           <span>Año</span>
-          <input name="year" type="number" min={2000} max={2100} defaultValue={v.year} className={s.input} />
+          <Select name="year" defaultValue={String(year)} options={yearOptions(Math.min(now - 3, year), Math.max(now + 3, year))} />
         </label>
       </div>
       <div className={s.fieldRow}>
@@ -51,11 +56,11 @@ export function GrantFields({ v = {}, showAwarded = false }: { v?: GrantValues; 
       <div className={s.fieldRow}>
         <label className={s.field}>
           <span>Plazo de solicitud</span>
-          <input name="application_deadline" type="date" defaultValue={v.application_deadline ?? ""} className={s.input} />
+          <DateField name="application_deadline" defaultValue={v.application_deadline} placeholder="Sin plazo" />
         </label>
         <label className={s.field}>
           <span>Plazo de justificación</span>
-          <input name="justification_deadline" type="date" defaultValue={v.justification_deadline ?? ""} className={s.input} />
+          <DateField name="justification_deadline" defaultValue={v.justification_deadline} placeholder="Sin plazo" />
         </label>
       </div>
       <label className={s.field}>

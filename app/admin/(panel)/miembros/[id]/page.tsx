@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChargeItem, type ChargeRowData } from "@/components/admin/ChargeRow";
+import { yearOptions } from "@/components/admin/fieldOptions";
+import { DateField, Select } from "@/components/admin/fields";
 import { MemberFields } from "@/components/admin/MemberFields";
 import { Notice } from "@/components/admin/Notice";
 import { PageHead } from "@/components/admin/PageHead";
@@ -12,12 +14,17 @@ import { eur, periodicityLabels, type Periodicity } from "@/lib/admin/money";
 import { requireAdmin } from "@/lib/admin/session";
 import { createClient } from "@/lib/supabase/server";
 import { addMemberFee, endMemberFee } from "../../cuotas/actions";
-import { anonymiseMember, saveLicence, setMemberLeft, setRequirementStatus, updateMember } from "../actions";
+import { anonymiseMember, saveLicence, sendMemberAccess, setMemberLeft, setRequirementStatus, updateMember } from "../actions";
 
 export const metadata: Metadata = { title: "Ficha de miembro" };
 
 const messages: Record<string, string> = {
   alta: "Alta hecha. Ya tiene su lista de trámites.",
+  "alta-acceso": "Alta hecha. Le hemos enviado un correo para crear su contraseña de la zona de socios.",
+  "alta-sin-correo": "Alta hecha, pero no se ha podido enviar el correo de acceso. Prueba con «Enviar acceso».",
+  acceso: "Correo de acceso enviado.",
+  envio: "No se ha podido enviar el correo. Inténtalo de nuevo en un rato.",
+  "sin-correo": "Para enviarle el acceso tiene que estar en activo y tener correo.",
   guardado: "Ficha guardada.",
   baja: "Baja registrada. Su historial se conserva.",
   reactivado: "Vuelve a estar en activo.",
@@ -137,6 +144,12 @@ export default async function MemberPage({
         <section className={s.block} aria-labelledby="ficha">
           <header className={s.blockHead}>
             <h2 id="ficha" className={s.blockTitle}>Ficha</h2>
+            {canWrite && member.active && member.email && (
+              <form action={sendMemberAccess}>
+                <input type="hidden" name="id" value={member.id} />
+                <button type="submit" className={s.linkButton}>Enviar acceso</button>
+              </form>
+            )}
           </header>
           {canWrite ? (
             <form action={updateMember} className={s.formStack}>
@@ -238,16 +251,17 @@ export default async function MemberPage({
                     <input type="hidden" name="return_to" value={returnTo} />
                     <label className={s.field}>
                       <span>Tipo de cuota</span>
-                      <select name="fee_type_id" className={s.input}>
-                        {(feeTypes ?? []).map((t) => (
-                          <option key={t.id} value={t.id}>{t.name}</option>
-                        ))}
-                      </select>
+                      <Select
+                        name="fee_type_id"
+                        required
+                        defaultValue={feeTypes?.[0]?.id}
+                        options={(feeTypes ?? []).map((t) => ({ value: t.id, label: t.name }))}
+                      />
                     </label>
                     <div className={s.fieldRow}>
                       <label className={s.field}>
                         <span>Desde</span>
-                        <input name="starts_on" type="date" defaultValue={todayISO()} className={s.input} />
+                        <DateField name="starts_on" defaultValue={todayISO()} required />
                       </label>
                       <label className={s.field}>
                         <span>Precio especial (€)</span>
@@ -295,7 +309,7 @@ export default async function MemberPage({
                 <div className={s.fieldRow}>
                   <label className={s.field}>
                     <span>Temporada</span>
-                    <input name="season" type="number" min={2000} max={2100} defaultValue={season} className={s.input} />
+                    <Select name="season" defaultValue={String(season)} options={yearOptions(season - 3, season + 2)} />
                   </label>
                   <label className={s.field}>
                     <span>Federación</span>
@@ -314,7 +328,7 @@ export default async function MemberPage({
                 </div>
                 <label className={s.field}>
                   <span>Válida hasta</span>
-                  <input name="valid_until" type="date" defaultValue={thisSeasonLicence?.valid_until ?? `${season}-12-31`} className={s.input} />
+                  <DateField name="valid_until" defaultValue={thisSeasonLicence?.valid_until ?? `${season}-12-31`} />
                 </label>
                 <div>
                   <button type="submit" className={s.secondaryButton}>Guardar licencia</button>
@@ -370,7 +384,7 @@ export default async function MemberPage({
                 {member.active && (
                   <label className={s.field}>
                     <span>Fecha de baja</span>
-                    <input name="left_on" type="date" defaultValue={todayISO()} className={s.input} />
+                    <DateField name="left_on" defaultValue={todayISO()} required />
                   </label>
                 )}
                 <button type="submit" className={s.secondaryButton}>

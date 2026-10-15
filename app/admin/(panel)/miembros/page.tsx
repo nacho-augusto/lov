@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHead } from "@/components/admin/PageHead";
 import { PeakSilhouette } from "@/components/admin/marks";
+import { yearOptions } from "@/components/admin/fieldOptions";
+import { Select } from "@/components/admin/fields";
 import s from "@/components/admin/admin.module.css";
 import { currentSeason, formatDate, fullName } from "@/lib/admin/format";
 import { requireAdmin } from "@/lib/admin/session";
@@ -158,7 +160,7 @@ export default async function MembersPage({
           <form action={openSeason} className={s.inlineForm}>
             <label className={s.field}>
               <span>Temporada</span>
-              <input name="season" type="number" min={2000} max={2100} defaultValue={season + 1} className={s.input} />
+              <Select name="season" defaultValue={String(season + 1)} options={yearOptions(season - 3, season + 3)} />
             </label>
             <button type="submit" className={s.secondaryButton}>Abrir temporada</button>
           </form>

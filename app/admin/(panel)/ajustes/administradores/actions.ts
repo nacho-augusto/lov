@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { sendAccessEmail } from "@/lib/accounts";
 import { requireAdmin, roleOrder, type Role } from "@/lib/admin/session";
 import { createClient } from "@/lib/supabase/server";
 
@@ -37,7 +38,27 @@ export async function inviteAdmin(formData: FormData) {
     .from("invitations")
     .insert({ email, full_name: fullName, roles, invited_by: me.id });
   if (error) back("error", error.code === "23505" ? "ya-invitado" : "guardar");
-  back("ok", "invitado");
+
+  // Creates the account and emails the link to choose a password.
+  const sent = await sendAccessEmail({ email, name: fullName, destino: "admin", reason: "invite" });
+  back(sent.ok ? "ok" : "error", sent.ok ? "invitado" : "invitado-sin-correo");
+}
+
+// Sends the invitation email again (lost email or expired link).
+export async function resendInvitation(formData: FormData) {
+  await requireAdmin("admins.manage");
+  const supabase = await createClient();
+  const { data: inv } = await supabase
+    .from("invitations")
+    .select("email, full_name")
+    .eq("id", String(formData.get("id")))
+    .is("accepted_at", null)
+    .is("revoked_at", null)
+    .maybeSingle();
+  if (!inv) back("error", "guardar");
+
+  const sent = await sendAccessEmail({ email: inv.email, name: inv.full_name, destino: "admin", reason: "invite" });
+  back(sent.ok ? "ok" : "error", sent.ok ? "reenviado" : "envio");
 }
 
 export async function revokeInvitation(formData: FormData) {

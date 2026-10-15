@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { EventFields } from "@/components/admin/EventFields";
 import { Notice } from "@/components/admin/Notice";
 import { PageHead } from "@/components/admin/PageHead";
+import { Select } from "@/components/admin/fields";
 import s from "@/components/admin/admin.module.css";
 import { eventKindLabels, extrasMessages, type EventKind } from "@/lib/admin/extras";
 import { formatDate, fullName } from "@/lib/admin/format";
@@ -113,12 +114,12 @@ export default async function EventPage({
               <div className={s.fieldRow}>
                 <label className={s.field}>
                   <span>Apuntar a</span>
-                  <select name="member_id" className={s.input} required defaultValue="">
-                    <option value="" disabled>Elige un miembro</option>
-                    {candidates.map((m) => (
-                      <option key={m.id} value={m.id}>{fullName(m)}</option>
-                    ))}
-                  </select>
+                  <Select
+                    name="member_id"
+                    required
+                    placeholder="Elige un miembro"
+                    options={candidates.map((m) => ({ value: m.id, label: fullName(m) }))}
+                  />
                 </label>
                 <label className={s.field}>
                   <span>Nota (opcional)</span>

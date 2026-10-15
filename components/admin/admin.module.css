@@ -361,6 +361,8 @@
   display: flex;
   flex-direction: column;
   height: 100vh;
+  /* short screens: scroll the menu so "Cerrar sesión" stays reachable */
+  overflow-y: auto;
   padding: 24px 0;
   background: var(--a-side-bg);
   border-right: 1px solid var(--a-side-line);
@@ -439,12 +441,14 @@
   font-size: 0.8rem;
 }
 .signOut {
-  margin-top: 8px;
-  color: var(--a-side-muted);
-  font-size: 0.85rem;
+  width: 100%;
+  margin-top: 12px;
+  color: var(--a-side-text);
+  box-shadow: inset 0 0 0 1px var(--a-side-line);
 }
 .signOut:hover {
   color: var(--a-accent-text);
+  box-shadow: inset 0 0 0 1px var(--a-accent);
 }
 
 .main {
@@ -921,9 +925,28 @@ tr[data-top] .pos {
     max-width: 180px;
     padding: 0 16px;
   }
+  .sidebar {
+    position: relative;
+  }
   .sidebarTag,
-  .sidebarFoot {
+  .who,
+  .role {
     display: none;
+  }
+  /* phones: only the sign-out button, top right next to the logo */
+  .sidebarFoot {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .signOut {
+    width: auto;
+    margin: 0;
+    min-height: 36px;
+    padding: 0 12px;
   }
   .nav {
     flex-direction: row;
@@ -975,15 +998,6 @@ tr[data-top] .pos {
   color: var(--a-text);
 }
 
-button.signOut {
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-size: 0.85rem;
-  text-align: left;
-  cursor: pointer;
-}
 
 .formStack {
   display: grid;
@@ -1509,4 +1523,349 @@ a.figure:hover .figureLabel {
 .portalTop img {
   width: 150px;
   height: auto;
+}
+
+/* ---------- Pickers: club-styled select, date, month and time fields ---------- */
+
+.picker {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  flex: 1;
+}
+.pickerTrigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--a-line-strong);
+  background: var(--a-panel);
+  color: var(--a-text);
+  font: inherit;
+  font-size: 0.95rem;
+  letter-spacing: normal;
+  text-transform: none;
+  text-align: left;
+  cursor: pointer;
+}
+.pickerTrigger:hover {
+  border-color: var(--a-muted);
+}
+.pickerTrigger:focus-visible,
+.pickerTrigger[aria-expanded="true"] {
+  outline: 2px solid var(--a-accent);
+  outline-offset: -1px;
+  border-color: var(--a-accent);
+}
+.pickerTrigger[aria-invalid="true"],
+.pickerTrigger[data-invalid] {
+  border-color: var(--a-accent);
+  box-shadow: inset 3px 0 0 var(--a-accent);
+}
+.pickerTrigger:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.pickerTrigger[data-placeholder] .pickerValue {
+  color: var(--a-muted);
+}
+.pickerValue {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pickerCapital::first-letter {
+  text-transform: uppercase;
+}
+.pickerIcon {
+  flex: none;
+  color: var(--a-muted);
+}
+.pickerTrigger[aria-expanded="true"] .pickerIcon {
+  color: var(--a-accent-text);
+}
+.pickerError {
+  margin-top: 4px;
+  color: var(--a-accent-text);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.pickerProxy {
+  position: absolute;
+  bottom: 0;
+  left: 12px;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pickerPanel {
+  position: fixed;
+  z-index: 1000;
+  max-width: calc(100vw - 16px);
+  border: 1px solid var(--a-line-strong);
+  border-top: 3px solid var(--a-accent);
+  background: var(--a-panel);
+  color: var(--a-text);
+  box-shadow: 0 14px 32px -12px rgba(15, 17, 21, 0.35);
+  font-size: 0.95rem;
+  letter-spacing: normal;
+  text-transform: none;
+  font-weight: 400;
+}
+
+/* listbox */
+.pickerList {
+  max-height: min(320px, 50vh);
+  margin: 0;
+  padding: 6px 0;
+  overflow-y: auto;
+  list-style: none;
+  overscroll-behavior: contain;
+}
+.pickerGroup {
+  display: block;
+  padding: 10px 14px 4px;
+  color: var(--a-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.pickerOption {
+  position: relative;
+  display: block;
+  padding: 9px 14px 9px 18px;
+  cursor: pointer;
+  user-select: none;
+}
+.pickerOption[data-indent] {
+  padding-left: 24px;
+}
+.pickerOption[data-active] {
+  background: var(--a-sunken);
+}
+.pickerOption[aria-selected="true"] {
+  font-weight: 700;
+  color: var(--a-accent-text);
+}
+/* waymark: orange bar on the chosen option */
+.pickerOption[aria-selected="true"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 4px;
+  background: var(--a-accent);
+}
+.pickerOption[aria-disabled="true"] {
+  color: var(--a-muted);
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* calendar */
+.calendar {
+  width: min(304px, calc(100vw - 16px));
+  padding: 10px 12px 8px;
+}
+.calHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.calTitle {
+  flex: 1;
+  padding: 6px 4px;
+  border: 0;
+  background: none;
+  color: var(--a-text);
+  font: inherit;
+  font-size: 1.15rem;
+  font-stretch: 72%;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-align: center;
+  cursor: pointer;
+}
+.calTitle:hover:not(:disabled) {
+  color: var(--a-accent-text);
+}
+.calTitle:disabled {
+  cursor: default;
+}
+.calNav {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--a-line);
+  background: none;
+  color: var(--a-text);
+  cursor: pointer;
+}
+.calNav:hover:not(:disabled) {
+  border-color: var(--a-accent);
+  color: var(--a-accent-text);
+}
+.calNav:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.calGrid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+.calWeekday {
+  padding: 4px 0 6px;
+  color: var(--a-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-align: center;
+}
+.calDay,
+.calCell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 38px;
+  border: 0;
+  background: none;
+  color: var(--a-text);
+  font: inherit;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.calCell {
+  height: 46px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.calDay:hover:not(:disabled),
+.calCell:hover:not(:disabled) {
+  background: var(--a-sunken);
+}
+.calDay:focus-visible,
+.calCell:focus-visible,
+.calNav:focus-visible,
+.calTitle:focus-visible,
+.timeCell:focus-visible {
+  outline: 2px solid var(--a-accent);
+  outline-offset: -2px;
+}
+.calDay[data-outside] {
+  color: var(--a-muted);
+  opacity: 0.55;
+}
+/* today: a short orange waymark under the number */
+.calDay[data-today]::after,
+.calCell[data-today]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  width: 14px;
+  height: 3px;
+  margin-left: -7px;
+  background: var(--a-accent);
+}
+.calDay[aria-selected="true"],
+.calCell[aria-pressed="true"] {
+  background: var(--a-accent);
+  color: var(--ink);
+  font-weight: 800;
+  clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px));
+}
+.calDay[aria-selected="true"]:hover,
+.calCell[aria-pressed="true"]:hover {
+  background: var(--ember);
+}
+.calDay[aria-selected="true"]::after,
+.calCell[aria-pressed="true"]::after {
+  background: var(--ink);
+}
+.calDay:disabled,
+.calCell:disabled {
+  color: var(--a-muted);
+  opacity: 0.35;
+  text-decoration: line-through;
+  cursor: default;
+}
+.calMonths {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+.calFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--a-line);
+}
+
+/* time */
+.timePanel {
+  width: min(220px, calc(100vw - 16px));
+  padding: 8px 10px;
+}
+.timeCols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.timeCol {
+  display: grid;
+  align-content: start;
+  max-height: 232px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.timeHead {
+  position: sticky;
+  top: 0;
+  padding: 4px 0 6px;
+  background: var(--a-panel);
+  color: var(--a-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+}
+.timeCell {
+  min-height: 34px;
+  border: 0;
+  background: none;
+  color: var(--a-text);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.timeCell:hover {
+  background: var(--a-sunken);
+}
+.timeCell[aria-selected="true"] {
+  background: var(--a-accent);
+  color: var(--ink);
+  font-weight: 800;
 }

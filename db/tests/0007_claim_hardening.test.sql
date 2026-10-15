@@ -1,5 +1,6 @@
--- Tests for 0007_claim_hardening.sql: an invitation is claimed only from an email
--- link/OTP or OAuth session on an account without a password. Always rolls back.
+-- Tests for 0007_claim_hardening.sql (with 0012 and 0013): an invitation is claimed only
+-- from an emailed-link session (otp/magiclink), and claiming wipes any password.
+-- Always rolls back.
 
 begin;
 
@@ -33,16 +34,17 @@ do $$ begin
   if not club.claim_invitation() then raise exception 'magic link could not claim'; end if;
 end $$;
 
--- 3. Account with a password: refused even with an OTP session (pre-registered address).
+-- 3. Account with a password (Supabase gives link users a random one): an OTP session
+-- claims, and the password is wiped so a pre-registered one stops working (0012).
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000b2","role":"authenticated","amr":[{"method":"otp","timestamp":1}]}', true);
 do $$ begin
-  if club.claim_invitation() then raise exception 'account with a password claimed'; end if;
+  if not club.claim_invitation() then raise exception 'otp session on an account with a password could not claim'; end if;
 end $$;
 
--- 4. OAuth session, empty password: claims.
+-- 4. OAuth (Google) sessions no longer claim (0013: no Google sign-in).
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000c3","role":"authenticated","amr":[{"method":"oauth","timestamp":1}]}', true);
 do $$ begin
-  if not club.claim_invitation() then raise exception 'oauth could not claim'; end if;
+  if club.claim_invitation() then raise exception 'oauth session claimed'; end if;
 end $$;
 
 -- 5. Unconfirmed email: refused.
@@ -62,8 +64,11 @@ do $$ begin
   if (select count(*) from club.invitations where accepted_at is not null) <> 2 then
     raise exception 'wrong invitations accepted';
   end if;
-  if exists (select 1 from club.admin_users where id in ('00000000-0000-4000-8000-0000000000b2', '00000000-0000-4000-8000-0000000000d4')) then
+  if exists (select 1 from club.admin_users where id in ('00000000-0000-4000-8000-0000000000c3', '00000000-0000-4000-8000-0000000000d4')) then
     raise exception 'refused users became admins';
+  end if;
+  if (select encrypted_password from auth.users where id = '00000000-0000-4000-8000-0000000000b2') <> '' then
+    raise exception 'claim kept the password';
   end if;
 end $$;
 

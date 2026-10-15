@@ -1,4 +1,5 @@
 import { eventKindLabels } from "@/lib/admin/extras";
+import { DateField, Select, TimeField } from "./fields";
 import s from "./admin.module.css";
 
 export interface EventValues {
@@ -23,25 +24,25 @@ export function EventFields({ e = {} }: { e?: EventValues }) {
         </label>
         <label className={s.field}>
           <span>Tipo</span>
-          <select name="kind" defaultValue={e.kind ?? "outing"} className={s.input}>
-            {Object.entries(eventKindLabels).map(([k, v]) => (
-              <option key={k} value={k}>{v}</option>
-            ))}
-          </select>
+          <Select
+            name="kind"
+            defaultValue={e.kind ?? "outing"}
+            options={Object.entries(eventKindLabels).map(([k, v]) => ({ value: k, label: v }))}
+          />
         </label>
       </div>
       <div className={s.fieldRow}>
         <label className={s.field}>
           <span>Fecha</span>
-          <input name="starts_on" type="date" defaultValue={e.starts_on ?? ""} className={s.input} required />
+          <DateField name="starts_on" defaultValue={e.starts_on} required />
         </label>
         <label className={s.field}>
           <span>Hora (opcional)</span>
-          <input name="start_time" type="time" defaultValue={e.start_time?.slice(0, 5) ?? ""} className={s.input} />
+          <TimeField name="start_time" defaultValue={e.start_time?.slice(0, 5)} />
         </label>
         <label className={s.field}>
           <span>Hasta (si dura varios días)</span>
-          <input name="ends_on" type="date" defaultValue={e.ends_on ?? ""} className={s.input} />
+          <DateField name="ends_on" defaultValue={e.ends_on} placeholder="Solo ese día" />
         </label>
       </div>
       <div className={s.fieldRow}>
@@ -55,7 +56,7 @@ export function EventFields({ e = {} }: { e?: EventValues }) {
         </label>
         <label className={s.field}>
           <span>Inscripción hasta</span>
-          <input name="signup_deadline" type="date" defaultValue={e.signup_deadline ?? ""} className={s.input} />
+          <DateField name="signup_deadline" defaultValue={e.signup_deadline} placeholder="Sin fecha límite" />
         </label>
       </div>
       <label className={s.field}>

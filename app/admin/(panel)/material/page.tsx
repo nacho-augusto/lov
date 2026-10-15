@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Notice } from "@/components/admin/Notice";
 import { PageHead } from "@/components/admin/PageHead";
 import { PeakSilhouette } from "@/components/admin/marks";
+import { DateField, Select } from "@/components/admin/fields";
 import s from "@/components/admin/admin.module.css";
 import { extrasMessages } from "@/lib/admin/extras";
 import { formatDate, fullName, todayISO } from "@/lib/admin/format";
@@ -118,16 +119,16 @@ export default async function GearPage({
                         <div className={s.fieldRow}>
                           <label className={s.field}>
                             <span>Se lo lleva</span>
-                            <select name="member_id" className={s.input} required defaultValue="">
-                              <option value="" disabled>Elige un miembro</option>
-                              {(members ?? []).map((m) => (
-                                <option key={m.id} value={m.id}>{fullName(m)}</option>
-                              ))}
-                            </select>
+                            <Select
+                              name="member_id"
+                              required
+                              placeholder="Elige un miembro"
+                              options={(members ?? []).map((m) => ({ value: m.id, label: fullName(m) }))}
+                            />
                           </label>
                           <label className={s.field}>
                             <span>Desde</span>
-                            <input name="out_on" type="date" defaultValue={todayISO()} className={s.input} />
+                            <DateField name="out_on" defaultValue={todayISO()} required />
                           </label>
                         </div>
                         <label className={s.field}>

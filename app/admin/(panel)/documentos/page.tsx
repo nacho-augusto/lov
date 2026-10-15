@@ -3,6 +3,7 @@ import { ClubDocUpload } from "@/components/admin/ClubDocUpload";
 import { Notice } from "@/components/admin/Notice";
 import { PageHead } from "@/components/admin/PageHead";
 import { PeakSilhouette } from "@/components/admin/marks";
+import { DateField, Select } from "@/components/admin/fields";
 import s from "@/components/admin/admin.module.css";
 import { documentKindLabels, expiryStatus, extrasMessages, type DocumentKind } from "@/lib/admin/extras";
 import { formatDate, todayISO } from "@/lib/admin/format";
@@ -33,21 +34,21 @@ function DocumentFields({ d }: { d?: ClubDocument }) {
         </label>
         <label className={s.field}>
           <span>Tipo</span>
-          <select name="kind" defaultValue={d?.kind ?? "other"} className={s.input}>
-            {Object.entries(documentKindLabels).map(([k, v]) => (
-              <option key={k} value={k}>{v}</option>
-            ))}
-          </select>
+          <Select
+            name="kind"
+            defaultValue={d?.kind ?? "other"}
+            options={Object.entries(documentKindLabels).map(([k, v]) => ({ value: k, label: v }))}
+          />
         </label>
       </div>
       <div className={s.fieldRow}>
         <label className={s.field}>
           <span>Fecha del documento</span>
-          <input name="issued_on" type="date" defaultValue={d?.issued_on ?? ""} className={s.input} />
+          <DateField name="issued_on" defaultValue={d?.issued_on} placeholder="Sin fecha" />
         </label>
         <label className={s.field}>
           <span>Caduca (opcional)</span>
-          <input name="expires_on" type="date" defaultValue={d?.expires_on ?? ""} className={s.input} />
+          <DateField name="expires_on" defaultValue={d?.expires_on} placeholder="No caduca" />
         </label>
       </div>
       <label className={s.field}>

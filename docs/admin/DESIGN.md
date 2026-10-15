@@ -68,16 +68,24 @@ the second line of defence, not the only one.
 
 ### No registration, ever
 
-1. Supabase project setting "Allow new users to sign up" = **off**.
-2. An admin with `admins.manage` invites by email → `auth.admin.inviteUserByEmail` (server
-   only, service-role key never reaches the browser) + row in `admin_users`.
-3. Google login only succeeds for an email that already exists in `auth.users`.
-4. Defence in depth: every RLS policy requires an **active** row in `admin_users` for
-   `auth.uid()`. Even if an auth user were created somehow, they see nothing.
-5. Revoking access = `admin_users.active = false` + sign-out of all sessions.
+Account model (2026-10-15, replaces Google and email-link sign-in):
 
-> To verify during implementation: that disabled sign-ups also block first-time Google
-> OAuth for unknown emails in the current Supabase version. Point 4 covers us either way.
+1. Sign-in is **email + password** for the panel (`/admin/login`) and the member portal
+   (`/socio/entrar`). No Google, no magic links, no sign-up form.
+2. Accounts are created only by the club, server-side with the service-role key:
+   an admin invitation (Administradores → Crear invitación) or a member file with an
+   email (Miembros → Dar de alta). The person receives an email (Resend) with a one-time
+   link to `/cuenta/clave`, where they choose their password; the username is the email.
+   "Reenviar" / "Enviar acceso" send it again.
+3. The token is only spent when the password form is submitted (link scanners can't burn
+   it). An admin invitation is claimed in that step, from the link session, before the
+   password is set; that also overwrites any password set on the address beforehand.
+4. Forgotten password: "¿Has olvidado tu contraseña?" → `/cuenta/recuperar` → same email
+   + `/cuenta/clave` flow. The form answers the same whether or not the account exists.
+5. Supabase project setting "Allow new users to sign up" = **off** in production.
+6. Defence in depth: every RLS policy requires an **active** row in `admin_users` for
+   `auth.uid()`. Even if an auth user were created somehow, they see nothing.
+7. Revoking access = `admin_users.active = false` + sign-out of all sessions.
 
 ### Roles
 
@@ -297,13 +305,12 @@ merge.
 
 ### Member portal (implemented)
 
-- Route `/socio`, same app and Supabase auth as the panel. Sign-in by email link only; a new
-  auth user is created only for an address that belongs to an active member, and the form
-  answers the same either way.
+- Route `/socio`, same app and Supabase auth as the panel. Sign-in with email + password;
+  the account is created when the member is registered with an email (see §3).
 - Members get **no table access**. Security-definer RPCs (`club.portal_*`) return only rows
-  of the members whose email matches the caller's confirmed address, proven by an email
-  link/OTP or OAuth session on an account without a password (same rule as invitations,
-  `0007`). Members sharing one email (a family) see each other.
+  of the members whose email matches the caller's confirmed address (`0013`: any session
+  method, since password is now the normal sign-in). Members sharing one email (a family)
+  see each other.
 - Sign-ups from the portal go through `club.portal_signup`, which re-checks the link, the
   deadline and (via the sign-up trigger) the places left. The audit log shows them as made
   "desde su zona".

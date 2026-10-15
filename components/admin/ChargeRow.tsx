@@ -2,6 +2,7 @@ import Link from "next/link";
 import { recordPayment, setChargeWaived } from "@/app/admin/(panel)/cuotas/actions";
 import { formatDate, todayISO } from "@/lib/admin/format";
 import { chargeStatusLabels, chargeStatusTone, eur, euroInput, methodLabels, type ChargeStatus } from "@/lib/admin/money";
+import { DateField, Select } from "./fields";
 import s from "./admin.module.css";
 
 export interface ChargeRowData {
@@ -62,15 +63,15 @@ function ChargeActions({ c, returnTo }: { c: ChargeRowData; returnTo: string }) 
             </label>
             <label className={s.field}>
               <span>Fecha</span>
-              <input name="paid_on" type="date" defaultValue={todayISO()} className={s.input} />
+              <DateField name="paid_on" defaultValue={todayISO()} required />
             </label>
             <label className={s.field}>
               <span>Forma de pago</span>
-              <select name="method" className={s.input} defaultValue="bizum">
-                {Object.entries(methodLabels).map(([k, v]) => (
-                  <option key={k} value={k}>{v}</option>
-                ))}
-              </select>
+              <Select
+                name="method"
+                defaultValue="bizum"
+                options={Object.entries(methodLabels).map(([k, v]) => ({ value: k, label: v }))}
+              />
             </label>
             <button type="submit" className={s.primaryButton}>Guardar pago</button>
           </form>

@@ -1,65 +1,26 @@
 "use server";
 
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
-// The sign-in link must point at our own origin, never one derived from the request.
-async function callbackUrl() {
-  const configured = process.env.ADMIN_ORIGIN;
-  if (configured) return `${configured.replace(/\/$/, "")}/admin/auth/callback`;
-  if (process.env.NODE_ENV === "production") throw new Error("ADMIN_ORIGIN is not set");
-  const h = await headers();
-  return `http://${h.get("host")}/admin/auth/callback`;
-}
-
-// Email sign-in link. Never creates arbitrary accounts: a new auth user is only
-// allowed when the address has a pending invitation. The answer shown is the same
-// either way, so the form doesn't reveal who is invited.
-export async function signInWithEmail(formData: FormData) {
+// Email + password. Accounts only exist through an invitation, so there is no sign-up
+// path; a valid account that isn't an active admin is signed out again.
+export async function signIn(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) redirect("/admin/login?error=correo");
-
-  let invited = false;
-  const admin = createAdminClient();
-  if (admin) {
-    const { data } = await admin
-      .from("invitations")
-      .select("id")
-      .eq("email", email)
-      .is("accepted_at", null)
-      .is("revoked_at", null)
-      .maybeSingle();
-    invited = Boolean(data);
-  }
+  const password = String(formData.get("password") ?? "");
+  if (!email || !password) redirect("/admin/login?error=clave");
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithOtp({
-    email,
-    options: { shouldCreateUser: invited, emailRedirectTo: await callbackUrl() },
-  });
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) redirect(`/admin/login?error=${error.status === 429 ? "espera" : "clave"}`);
 
-  // 422 = unknown email with sign-ups not allowed: expected, answer as if sent.
-  if (error && error.status !== 422) {
-    if (error.status === 429) redirect("/admin/login?error=espera");
-    console.error("[admin] signInWithOtp failed", error.code, error.status);
-    redirect("/admin/login?error=envio");
+  // True only for an active admin (a password session can't claim invitations).
+  const { data: isAdmin } = await supabase.rpc("claim_invitation");
+  if (!isAdmin) {
+    await supabase.auth.signOut({ scope: "local" });
+    redirect("/admin/sin-acceso");
   }
-  redirect("/admin/login?enviado=1");
-}
-
-export async function signInWithGoogle() {
-  const supabase = await createClient();
-  const { data, error } = await supabase.auth.signInWithOAuth({
-    provider: "google",
-    options: { redirectTo: await callbackUrl() },
-  });
-  if (error || !data.url) {
-    console.error("[admin] signInWithOAuth failed", error?.code, error?.status);
-    redirect("/admin/login?error=google");
-  }
-  redirect(data.url);
+  redirect("/admin");
 }
 
 export async function signOut() {
