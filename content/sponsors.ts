@@ -55,6 +55,13 @@ export const sponsors: Sponsor[] = [
     current: true,
   },
   {
+    name: "Morente Studio Cocinas",
+    instagram: "morentestudiococinas",
+    website: "https://morentestudiococinas.com",
+    logo: { src: "/sponsors/morente-estudio-cocinas.jpg", width: 800, height: 590, dark: true },
+    current: true,
+  },
+  {
     name: "Gameplay Stores",
     instagram: "gameplaystores",
     website: "https://www.gameplaystores.es",
