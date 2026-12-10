@@ -65,13 +65,13 @@ export const sponsors: Sponsor[] = [
     name: "Gameplay Stores",
     instagram: "gameplaystores",
     website: "https://www.gameplaystores.es",
-    logo: { src: "/sponsors/gameplay-stores.png", width: 199, height: 56 },
+    logo: { src: "/sponsors/gameplay-explosive.svg", width: 2027, height: 543 },
     current: true,
   },
   { name: "Elazar Salón de Juego", current: true },
   {
     name: "Obras y Reformas Revestimientos Pérez",
-    logo: { src: "/sponsors/revestimientos-perez.jpg", width: 500, height: 500, tile: true },
+    logo: { src: "/sponsors/revestimientos-perez-nuevo.jpg", width: 2048, height: 1152, tile: true },
     current: true,
   },
   {
