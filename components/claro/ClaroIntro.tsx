@@ -14,10 +14,14 @@ export function ClaroIntro({ headless = false }: { headless?: boolean }) {
   return (
     <section
       id={headless ? undefined : "club"}
-      aria-labelledby={headless ? undefined : "claro-intro-title"}
-      aria-label={headless ? "El club" : undefined}
+      aria-labelledby={headless ? "claro-intro-hidden-title" : "claro-intro-title"}
       className={`${styles.container} pt-[clamp(4rem,10vh,7rem)]`}
     >
+      {headless && (
+        <h2 id="claro-intro-hidden-title" className="sr-only">
+          El club
+        </h2>
+      )}
       {!headless && (
         <Reveal>
           <p className={`${styles.eyebrow} text-[var(--c-orange-deep)]`}>El club</p>

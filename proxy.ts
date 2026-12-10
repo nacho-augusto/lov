@@ -5,6 +5,14 @@ import { NextResponse, type NextRequest } from "next/server";
 // write cookies). This is not the authorization check: every admin page and action
 // re-checks the user and permissions server-side, and RLS backs them in the database.
 export async function proxy(request: NextRequest) {
+  // Only the public homepage is available in production.
+  if (process.env.NODE_ENV === "production") {
+    return new NextResponse(null, { status: 404 });
+  }
+
+  // Account pages do not need a session refresh in development.
+  if (request.nextUrl.pathname.startsWith("/cuenta")) return NextResponse.next();
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(
@@ -44,5 +52,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin", "/admin/:path*", "/socio", "/socio/:path*"],
+  matcher: ["/admin/:path*", "/socio/:path*", "/cuenta/:path*"],
 };

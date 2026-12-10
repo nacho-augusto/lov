@@ -14,6 +14,8 @@ const nextConfig: NextConfig = {
   // Bottom-left would sit on the admin sidebar's sign-out button.
   devIndicators: { position: "bottom-right" },
   experimental: {
+    // Styles arrive with the HTML: no render-blocking stylesheet requests on first load.
+    inlineCss: true,
     // Admin receipts are uploaded through Server Actions (capped at 4 MB in the action).
     serverActions: { bodySizeLimit: "5mb" },
   },

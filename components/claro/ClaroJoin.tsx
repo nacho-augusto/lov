@@ -3,11 +3,12 @@ import { club } from "@/content";
 import { Reveal } from "./Reveal";
 import styles from "./claro.module.css";
 import { IconInstagram } from "./icons";
+import { ContactForm } from "./ContactForm";
 
 const STEPS = [
   {
     title: "Escríbenos",
-    text: "Mándanos un mensaje por Instagram: cuéntanos de dónde eres y qué te apetece correr.",
+    text: "Escríbenos por Instagram o por correo: cuéntanos de dónde eres y qué te apetece correr.",
   },
   {
     title: "Sal con el grupo",
@@ -50,10 +51,6 @@ export function ClaroJoin({ photo = DEFAULT_PHOTO }: { photo?: JoinPhoto }) {
               sizes="(min-width: 768px) 36vw, 100vw"
               className={`h-full w-full object-cover ${photo.imageClassName ?? ""}`}
             />
-            <figcaption className={styles.joinBadge}>
-              <span className={styles.calloutDot} aria-hidden />
-              Naranja y blanco, los colores del club
-            </figcaption>
           </figure>
         </Reveal>
 
@@ -95,6 +92,7 @@ export function ClaroJoin({ photo = DEFAULT_PHOTO }: { photo?: JoinPhoto }) {
               <IconInstagram className="h-5 w-5" />
               Escríbenos por Instagram
             </a>
+            <ContactForm />
           </Reveal>
           <p className="mt-6 text-[0.85rem] text-[var(--c-stone)]">
             Club federado en {club.federation} · nº {club.federationNumber}

@@ -76,7 +76,7 @@ const fmt = { format: (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, 
 
 export function ClaroPeaks() {
   return (
-    <section id="cumbres" aria-labelledby="claro-peaks-title" className="relative overflow-hidden">
+    <section id="cumbres" aria-labelledby="claro-peaks-title" className={`relative overflow-hidden ${styles.deferPaint} ${styles.cvPeaks}`}>
       <div className={`${styles.container} pt-[clamp(5rem,14vh,9rem)]`}>
         <div className="grid gap-10 md:grid-cols-12 md:items-end">
           <Reveal className="md:col-span-7">

@@ -26,7 +26,6 @@ function CardMeta({ event }: { event: SeasonEvent }) {
 function SeasonCard({ event, index }: { event: SeasonEvent; index: number }) {
   const photo = event.photos[0] ? photoById(event.photos[0]) : null;
   const stats = event.stats?.slice(0, 2) ?? [];
-  const label = `${event.title}, ${event.dateLabel}: ver la publicación en Instagram`;
 
   if (!photo) {
     // No photo in the club's post: a typographic card led by its headline figure.
@@ -36,9 +35,9 @@ function SeasonCard({ event, index }: { event: SeasonEvent; index: number }) {
         href={event.source}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label={label}
         className={`${styles.card} ${styles.cardType}`}
       >
+        <span className="sr-only">Ver la publicación en Instagram: </span>
         <div className="flex h-full flex-col p-6">
           <div className="flex items-start justify-between gap-4">
             <CardMeta event={event} />
@@ -59,7 +58,8 @@ function SeasonCard({ event, index }: { event: SeasonEvent; index: number }) {
   }
 
   return (
-    <a href={event.source} target="_blank" rel="noopener noreferrer" aria-label={label} className={styles.card}>
+    <a href={event.source} target="_blank" rel="noopener noreferrer" className={styles.card}>
+      <span className="sr-only">Ver la publicación en Instagram: </span>
       <Image
         src={photo.src}
         alt={photo.alt}
@@ -188,9 +188,9 @@ export function ClaroSeason() {
                 <div className="flex h-full flex-col p-7">
                   <IconInstagram className="h-8 w-8" />
                   <div className="mt-auto">
-                    <p className={`${styles.eyebrow} text-white/70`}>Lo siguiente</p>
+                    <p className={`${styles.eyebrow} text-[var(--c-ink)]`}>Lo siguiente</p>
                     <p className={`${styles.display} mt-3 text-[2.6rem]`}>{season.next}</p>
-                    <p className="mt-5 inline-flex items-center gap-2 text-[0.95rem] font-medium">
+                    <p className="mt-5 inline-flex items-center gap-2 text-[0.95rem] font-medium text-[var(--c-ink)]">
                       Síguelo en {club.instagramHandle}
                       <IconArrowUpRight className="h-4 w-4" />
                     </p>

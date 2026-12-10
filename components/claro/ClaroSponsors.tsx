@@ -16,7 +16,8 @@ function SponsorCard({ s }: { s: Sponsor }) {
         <span
           className={`${styles.sponsorLogo} ${s.logo.dark ? styles.sponsorLogoDark : ""} ${s.logo.tile ? styles.sponsorLogoTile : ""}`}
         >
-          <Image src={s.logo.src} alt={s.name} width={s.logo.width} height={s.logo.height} sizes="14rem" />
+          {/* decorative: the name is printed right below the logo */}
+          <Image src={s.logo.src} alt="" width={s.logo.width} height={s.logo.height} sizes="14rem" />
         </span>
       ) : (
         <span className={styles.sponsorName}>{s.name}</span>
@@ -50,7 +51,7 @@ function SponsorCard({ s }: { s: Sponsor }) {
 
 export function ClaroSponsors() {
   return (
-    <section aria-labelledby="claro-sponsors-title" className={`${styles.container} py-[clamp(4.5rem,12vh,8rem)]`}>
+    <section aria-labelledby="claro-sponsors-title" className={`${styles.container} py-[clamp(4.5rem,12vh,8rem)] ${styles.deferPaint} ${styles.cvSponsors}`}>
       <Reveal className="flex flex-col gap-3 md:flex-row md:items-baseline md:justify-between">
         <h2 id="claro-sponsors-title" className={`${styles.display} text-[clamp(2rem,3.4vw,3rem)]`}>
           {sponsorsIntro}

@@ -1,25 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Fraunces, Geist_Mono } from "next/font/google";
+import { Archivo } from "next/font/google";
 import { club } from "@/content/club";
 import "./globals.css";
 
+// Body fallback only: the site, panel and portal set their own type, so it is never
+// preloaded (the browser fetches it only if some text actually uses it).
 const archivo = Archivo({
   variable: "--font-archivo",
   subsets: ["latin"],
   display: "swap",
-});
-
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
-  subsets: ["latin"],
-  display: "swap",
-  axes: ["opsz"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-  display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -60,7 +50,7 @@ export default function RootLayout({
   return (
     <html
       lang="es"
-      className={`${archivo.variable} ${fraunces.variable} ${geistMono.variable} antialiased`}
+      className={`${archivo.variable} antialiased`}
     >
       <body>{children}</body>
     </html>

@@ -13,12 +13,14 @@ import styles from "@/components/claro/claro.module.css";
 import { HomeClub } from "@/components/home/HomeClub";
 import { HomeHero } from "@/components/home/HomeHero";
 import { photos, type ClubPhoto } from "@/content";
+import { getInstagramPosts } from "@/lib/instagram";
 
 // Claro's type system: a heavy condensed grotesque for headlines and Barlow for text.
+// Only the weights the stylesheet uses (700 buttons/names, 800 headlines).
 const display = Barlow_Condensed({
   variable: "--font-claro-display",
   subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
+  weight: ["700", "800"],
   display: "swap",
 });
 
@@ -55,6 +57,7 @@ export default async function HomePage() {
   // Render per request so every visit gets its own gallery.
   await connection();
   const shots = pickRandom(photos, GALLERY_SIZE);
+  const instagramPosts = await getInstagramPosts();
 
   return (
     <SmoothScroll>
@@ -66,7 +69,7 @@ export default async function HomePage() {
           <ClaroIntro headless />
           <ClaroSeason />
           <ClaroPeaks />
-          <ClaroGallery shots={shots} />
+          <ClaroGallery shots={shots} instagramPosts={instagramPosts} />
           <ClaroJoin photo={JOIN_PHOTO} />
           <ClaroSponsors />
         </main>

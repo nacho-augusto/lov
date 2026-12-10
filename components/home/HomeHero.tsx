@@ -56,8 +56,22 @@ export function HomeHero() {
         .set({}, {}, 1);
 
       if (!video) return;
-      // Prime the decoder: some browsers (iOS) only paint seeked frames after a play().
-      video.play().then(() => video.pause(), () => undefined);
+      // The poster carries the first paint; the clip (~2 MB) only starts downloading once
+      // the page has loaded, so it never competes with the first render.
+      let idle = 0;
+      const startVideo = () => {
+        video.preload = "auto";
+        video.load();
+        // Prime the decoder: some browsers (iOS) only paint seeked frames after a play().
+        video.play().then(() => video.pause(), () => undefined);
+      };
+      const whenIdle = () => {
+        idle = window.requestIdleCallback
+          ? window.requestIdleCallback(startVideo, { timeout: 1500 })
+          : window.setTimeout(startVideo, 200);
+      };
+      if (document.readyState === "complete") whenIdle();
+      else window.addEventListener("load", whenIdle, { once: true });
 
       // Ease the playhead towards the scroll position and only seek when the last seek
       // has landed: short-GOP footage keeps each seek cheap.
@@ -70,7 +84,12 @@ export function HomeHero() {
         }
       };
       gsap.ticker.add(tick);
-      return () => gsap.ticker.remove(tick);
+      return () => {
+        gsap.ticker.remove(tick);
+        window.removeEventListener("load", whenIdle);
+        if (window.cancelIdleCallback) window.cancelIdleCallback(idle);
+        window.clearTimeout(idle);
+      };
     },
     { scope: trackRef },
   );
@@ -94,7 +113,7 @@ export function HomeHero() {
             className={`${styles.media} ${styles.video}`}
             muted
             playsInline
-            preload="auto"
+            preload="none"
             aria-hidden
             tabIndex={-1}
           >

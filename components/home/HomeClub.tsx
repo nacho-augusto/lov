@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FogLayer, type FogSheet } from "@/components/claro/CloudScene";
 import claro from "@/components/claro/claro.module.css";
 import { gsap, useGSAP } from "@/lib/gsap";
@@ -25,6 +25,29 @@ export function HomeClub() {
   const frontRef = useRef<HTMLDivElement>(null);
   const whiteRef = useRef<HTMLDivElement>(null);
   const strips = useRef<(HTMLDivElement | null)[]>([]);
+  // Fetch the fog sheets after the first render settles: once the page has loaded and
+  // the browser is idle, or earlier if the visitor is already scrolling towards them.
+  const [near, setNear] = useState(false);
+
+  useEffect(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    const show = () => setNear(true);
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && show(), { rootMargin: "100% 0px" });
+    io.observe(el);
+    let idle = 0;
+    const whenIdle = () => {
+      idle = window.requestIdleCallback ? window.requestIdleCallback(show, { timeout: 2500 }) : window.setTimeout(show, 1000);
+    };
+    if (document.readyState === "complete") whenIdle();
+    else window.addEventListener("load", whenIdle, { once: true });
+    return () => {
+      io.disconnect();
+      window.removeEventListener("load", whenIdle);
+      if (window.cancelIdleCallback) window.cancelIdleCallback(idle);
+      window.clearTimeout(idle);
+    };
+  }, []);
 
   useGSAP(
     () => {
@@ -91,7 +114,7 @@ export function HomeClub() {
   );
 
   const layer = (i: number) => (
-    <FogLayer key={i} f={SHEETS[i]} stripRef={(el) => void (strips.current[i] = el)} />
+    <FogLayer key={i} f={SHEETS[i]} load={near} stripRef={(el) => void (strips.current[i] = el)} />
   );
 
   return (

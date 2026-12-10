@@ -6,7 +6,7 @@
 .root {
   --c-ink: #0d0f12;
   --c-ink-soft: #3b4048;
-  --c-stone: #7d848e;
+  --c-stone: #656c76; /* AA for small text on white, paper and mist */
   --c-mist: #eef1f3;
   --c-fog: #f6f7f8;
   --c-line: #dfe3e7;
@@ -1122,4 +1122,29 @@
   .cloudBandStrip { animation: none; }
   .scrollHint { display: none; }
   .menuLink { transition: none; }
+}
+
+/* ---------- deferred rendering for sections after the last pinned scene ----------
+   The browser skips style, layout and paint until a section nears the viewport.
+   Sizes are each section's measured height per breakpoint, so the scrollbar and
+   anchor jumps barely move when they render ("auto" then keeps the real size). */
+.deferPaint {
+  content-visibility: auto;
+  contain-intrinsic-size: auto var(--cv-h, 1200px);
+}
+.cvPeaks { --cv-h: 3320px; }
+.cvGallery { --cv-h: 1580px; }
+.cvSponsors { --cv-h: 2380px; }
+.cvFooter { --cv-h: 680px; }
+@media (min-width: 768px) {
+  .cvPeaks { --cv-h: 2320px; }
+  .cvGallery { --cv-h: 1510px; }
+  .cvSponsors { --cv-h: 2040px; }
+  .cvFooter { --cv-h: 570px; }
+}
+@media (min-width: 1200px) {
+  .cvPeaks { --cv-h: 1970px; }
+  .cvGallery { --cv-h: 1430px; }
+  .cvSponsors { --cv-h: 1510px; }
+  .cvFooter { --cv-h: 660px; }
 }

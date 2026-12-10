@@ -15,7 +15,8 @@ export function Logo({
   href?: string | null;
   className?: string;
 }) {
-  const src = tone === "light" ? "/logo/logo-light.png" : "/logo/logo-mark.png";
+  const base = tone === "light" ? "/logo/logo-light" : "/logo/logo-mark";
+  const src = `${base}.png`;
   // a soft shadow keeps the white logo legible over bright hero backgrounds
   const shadow =
     tone === "light" ? "drop-shadow-[0_1px_10px_rgba(0,0,0,0.85)]" : "";
@@ -26,6 +27,9 @@ export function Logo({
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={src}
+      // The logo is shown at most ~110 px wide: the 320 px file covers 2–3x screens.
+      srcSet={`${base}-320.png 320w, ${src} 640w`}
+      sizes="110px"
       alt={club.name}
       width={640}
       height={195}

@@ -35,10 +35,13 @@ export function FogLayer({
   f,
   className,
   stripRef,
+  load = true,
 }: {
   f: FogSheet;
   className?: string;
   stripRef: (el: HTMLDivElement | null) => void;
+  /** False until the scene is near the viewport, so the sheet isn't fetched on page load. */
+  load?: boolean;
 }) {
   return (
     <div className={`${styles.fog} ${className ?? ""}`} style={{ top: `${f.top}%`, height: `${f.height}%`, opacity: f.opacity }}>
@@ -46,7 +49,7 @@ export function FogLayer({
         ref={stripRef}
         className={styles.fogStrip}
         style={{
-          backgroundImage: `url(${f.src})`,
+          backgroundImage: load ? `url(${f.src})` : undefined,
           backgroundSize: `${f.height * f.aspect}cqh 100%`,
           // one extra tile so the wrap-around is never visible
           width: `calc(100cqw + ${f.height * f.aspect * 2}cqh)`,
