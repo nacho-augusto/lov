@@ -1,4 +1,5 @@
 import { Barlow, Barlow_Condensed } from "next/font/google";
+import type { Metadata } from "next";
 import { connection } from "next/server";
 import SmoothScroll from "@/components/shared/SmoothScroll";
 import { ClaroFooter } from "@/components/claro/ClaroFooter";
@@ -14,6 +15,10 @@ import { HomeClub } from "@/components/home/HomeClub";
 import { HomeHero } from "@/components/home/HomeHero";
 import { photos, type ClubPhoto } from "@/content";
 import { getInstagramPosts } from "@/lib/instagram";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 // Claro's type system: a heavy condensed grotesque for headlines and Barlow for text.
 // Only the weights the stylesheet uses (700 buttons/names, 800 headlines).

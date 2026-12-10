@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo } from "next/font/google";
 import { club } from "@/content/club";
+import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
 // Body fallback only: the site, panel and portal set their own type, so it is never
@@ -13,6 +14,7 @@ const archivo = Archivo({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
     default: `${club.name} · Club de trail running en Málaga`,
     template: `%s · ${club.name}`,
@@ -32,8 +34,11 @@ export const metadata: Metadata = {
     description:
       "Corremos por la otra vertiente. Club de montaña y trail running en la Axarquía malagueña.",
     locale: "es_ES",
+    siteName: club.name,
+    url: "/",
     type: "website",
   },
+  twitter: { card: "summary" },
 };
 
 export const viewport: Viewport = {
