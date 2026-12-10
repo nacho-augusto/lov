@@ -38,7 +38,7 @@ export const techPartner = {
 };
 
 // Websites, handles and logos checked on 2026-10-15 against each business's own site.
-// Elazar, Alimentación Nando and SD Abogados have no web presence we could confirm.
+// Elazar and SD Abogados have no web presence we could confirm.
 // Revestimientos Pérez's logo was supplied by the club (no website or Instagram).
 export const sponsors: Sponsor[] = [
   {
@@ -82,13 +82,6 @@ export const sponsors: Sponsor[] = [
     current: false,
   },
   {
-    name: "Interni Esterni Interiorismo",
-    instagram: "interniesterni_interiorismo",
-    website: "https://www.ie2.es",
-    logo: { src: "/sponsors/interni-esterni.png", width: 235, height: 38 },
-    current: false,
-  },
-  {
     name: "Multiservicios Toro",
     instagram: "multiserviciostoro",
     website: "https://www.multiserviciostoro.com",
@@ -102,7 +95,6 @@ export const sponsors: Sponsor[] = [
     logo: { src: "/sponsors/fisioterapia-pilates-vitae.png", width: 196, height: 92 },
     current: false,
   },
-  { name: "Alimentación Nando", current: false },
   {
     name: "Fodinsa Instalaciones",
     website: "https://www.fodinsa.com",
