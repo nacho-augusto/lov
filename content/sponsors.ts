@@ -102,13 +102,6 @@ export const sponsors: Sponsor[] = [
     logo: { src: "/sponsors/fisioterapia-pilates-vitae.png", width: 196, height: 92 },
     current: false,
   },
-  {
-    name: "HCC Hotel",
-    instagram: "hcc.hotel",
-    website: "http://www.hotelcasaconsistorial.com",
-    logo: { src: "/sponsors/hcc-hotel.jpg", width: 340, height: 140 },
-    current: false,
-  },
   { name: "Alimentación Nando", current: false },
   {
     name: "Fodinsa Instalaciones",
