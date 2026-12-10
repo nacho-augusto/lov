@@ -5,7 +5,6 @@ import styles from "./claro.module.css";
 import { IconArrowUpRight, IconInstagram } from "./icons";
 
 const current = sponsors.filter((s) => s.current);
-const earlier = sponsors.filter((s) => !s.current);
 
 const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 
@@ -90,18 +89,6 @@ export function ClaroSponsors() {
         ))}
       </ul>
 
-      <Reveal>
-        <h3 className={`${styles.eyebrow} mt-14 text-[var(--c-stone)]`}>También nos han acompañado</h3>
-      </Reveal>
-      <ul className={`${styles.sponsorGrid} ${styles.sponsorGridCompact}`}>
-        {earlier.map((s, i) => (
-          <li key={s.name}>
-            <Reveal delay={i * 40} className="h-full">
-              <SponsorCard s={s} />
-            </Reveal>
-          </li>
-        ))}
-      </ul>
     </section>
   );
 }
